@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Un mensaje para ti</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Dancing+Script:wght@700&family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --night1:#040611;
+      --night2:#0a0f2a;
+      --moon:#fff3d6;
+      --glow:#ffd37a;
+      --paper:#fff8ee;
+      --ink:#2b1f19;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(900px 500px at 20% 10%, rgba(255,110,168,.10), transparent 60%),
+                  radial-gradient(900px 700px at 80% 10%, rgba(255,211,122,.08), transparent 60%),
+                  linear-gradient(180deg,var(--night1),var(--night2));
+      overflow:hidden;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+      color: rgba(255,255,255,.92);
+    }
+
+    /* Estrellas */
+    .stars{position:fixed; inset:0; pointer-events:none; z-index: 1;}
+    .star{
+      position:absolute;
+      width:2px; height:2px; border-radius:50%;
+      background:#fff;
+      opacity:.6;
+      animation: twinkle 2.4s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 6px rgba(255,255,255,.25));
+    }
+    @keyframes twinkle{to{opacity:1; transform: scale(1.6)}}
+
+    /* Luna */
+    .moon{
+      position:fixed;
+      top:38px; right:52px;
+      width:100px; height:100px; border-radius:50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff, var(--moon) 60%, rgba(255,243,214,.85) 100%);
+      box-shadow: 0 0 60px rgba(255,243,214,.25), 0 0 15px rgba(255,243,214,.18);
+      opacity:.95;
+      pointer-events:none;
+      z-index: 2;
+    }
+
+    /* Océano */
+    .ocean{
+      position:fixed;
+      left:0; right:0; bottom:0;
+      height:46vh;
+      background: linear-gradient(180deg, rgba(10,26,58,.20), rgba(10,26,58,.55) 45%, rgba(4,10,30,.90));
+      overflow:hidden;
+      z-index: 3;
+    }
+
+    /* Olas */
+    .wave{
+      position:absolute;
+      left:-20%; width:140%; height:18vh; bottom:14vh;
+      background: radial-gradient(60px 16px at 10% 50%, rgba(255,255,255,.07), transparent 60%),
+                  radial-gradient(80px 18px at 35% 55%, rgba(255,255,255,.05), transparent 65%),
+                  radial-gradient(90px 22px at 70% 50%, rgba(255,255,255,.06), transparent 65%);
+      filter: blur(1px);
+      opacity:.8;
+      animation: drift 12s linear infinite;
+    }
+    .wave.w2{bottom:10vh; opacity:.55; animation-duration: 17s}
+    .wave.w3{bottom:6vh; opacity:.42; animation-duration: 23s}
+    @keyframes drift{
+      from{ transform: translateX(0) }
+      to{ transform: translateX(-18%) }
+    }
+
+    /* Botella y Escenario */
+    .stage{
+      position:fixed; inset:0;
+      display:flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .hint{
+      margin-top: 30px;
+      padding:10px 14px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.3);
+      color: rgba(255,255,255,.9);
+      font-size:12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      backdrop-filter: blur(4px);
+      user-select:none;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+    .bottleWrap{
+      position:relative;
+      width:240px; height:320px;
+      display:grid; place-items:center;
+    }
+
+    /* Botella */
+    .bottleBtn{
+      all:unset; cursor:pointer; position:relative;
+      width:180px; height:280px;
+      border-radius: 60px 60px 45px 45px;
+      background: linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.05) 50%, rgba(255,255,255,.02) 100%);
+      border:1px solid rgba(255,255,255,.25);
+      box-shadow: 0 30px 60px rgba(0,0,0,.4), inset 0 0 30px rgba(255,255,255,.1);
+      backdrop-filter: blur(4px);
+      transform-origin: 50% 80%;
+      animation: floaty 4s ease-in-out infinite;
+      -webkit-tap-highlight-color: transparent; /* Evita el cuadro azul en celulares al tocar */
+    }
+    @keyframes floaty{
+      0%,100%{ transform: translateY(0) rotate(-3deg) }
+      50%{ transform: translateY(-15px) rotate(3deg) }
+    }
+
+    .neck{
+      position:absolute; top:-25px; left:50%; transform: translateX(-50%);
+      width:80px; height:60px;
+      border-radius: 20px 20px 15px 15px;
+      background: linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.05));
+      border:1px solid rgba(255,255,255,.25);
+    }
+    .cork{
+      position:absolute; top:-40px; left:50%; transform: translateX(-50%);
+      width:60px; height:25px;
+      border-radius: 8px 8px 5px 5px;
+      background: linear-gradient(180deg, #c79a63, #9a6b3c);
+      border:1px solid rgba(0,0,0,.3);
+      transition: all 0.6s cubic-bezier(.2,.8,.2,1);
+    }
+
+    /* Pergamino enrollado adentro */
+    .scrollInBottle{
+      position:absolute; left:50%; top:50%;
+      transform: translate(-50%,-50%) rotate(-8deg);
+      width:100px; height:140px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255,248,238,.9), rgba(255,248,238,.7));
+      border:1px solid rgba(255,255,255,.3);
+      box-shadow: inset 0 0 15px rgba(0,0,0,.1);
+      display:flex; flex-direction:column; justify-content:center; align-items:center;
+      color: rgba(43,31,25,.8);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .scrollInBottle span { font-size: 24px; margin-top: 5px; }
+
+    /* Efecto Mágico al destapar */
+    .magic-spark {
+      position: absolute;
+      width: 8px; height: 8px;
+      background: var(--glow);
+      border-radius: 50%;
+      box-shadow: 0 0 15px var(--glow);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* LA CARTA (Overlay) */
+    .overlay{
+      position:fixed; inset:0;
+      display:flex; justify-content:center; align-items:center;
+      padding:20px;
+      opacity:0; visibility:hidden;
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(8px);
+      transition: all 0.8s ease;
+      z-index: 50;
+    }
+    .overlay.open{opacity:1; visibility:visible}
+
+    .letter{
+      width: 100%; max-width: 600px;
+      max-height: 85vh; overflow-y:auto;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 30px;
+      position:relative;
+      transform: translateY(30px) scale(0.95);
+      transition: all 0.8s cubic-bezier(.2,.8,.2,1);
+      transition-delay: 0.2s;
+    }
+    .overlay.open .letter{transform: translateY(0) scale(1)}
+
+    .letterTitle{
+      font-family: "Dancing Script", cursive;
+      font-size: 42px; color:#8b2e45;
+      text-align: center; margin: 0 0 20px 0;
+    }
+
+    .letterBody{
+      font-family: "Cormorant Garamond", serif;
+      font-size: 20px; line-height: 1.6;
+      text-align: justify;
+    }
+    .letterBody p{margin-bottom: 15px}
+    
+    .dropcap {
+      font-family: "Dancing Script", cursive;
+      font-size: 48px; color:#8b2e45;
+      float:left; line-height:0.8;
+      margin: 5px 8px 0 0;
+    }
+    
+    .sig{
+      margin-top:30px; text-align:right;
+      font-family: "Dancing Script", cursive;
+      font-size: 32px; color:#8b2e45;
+    }
+
+    .closeBtn{
+      display: block; margin: 30px auto 0;
+      border:1px solid rgba(0,0,0,.2);
+      background: transparent;
+      padding:10px 20px; border-radius: 20px;
+      cursor:pointer; font-family: Inter, sans-serif;
+      font-size: 14px; color: #555;
+    }
+
+    @media (max-width:500px){
+      .letter{ padding: 25px 20px; }
+      .letterTitle{ font-size: 36px; }
+      .letterBody{ font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stars" id="stars"></div>
+  <div class="moon"></div>
+
+  <div class="ocean">
+    <div class="wave w1"></div>
+    <div class="wave w2"></div>
+    <div class="wave w3"></div>
+  </div>
+
+  <div class="stage">
+    <div class="bottleWrap">
+      <!-- El botón ahora es toda la botella -->
+      <button class="bottleBtn" id="bottle">
+        <div class="neck"></div>
+        <div class="cork" id="cork"></div>
+        <div class="scrollInBottle">Para Tami <span>🌷</span></div>
+      </button>
+    </div>
+    <div class="hint" id="hintText">Toca la botella</div>
+  </div>
+
+  <!-- La Carta que se abre -->
+  <div class="overlay" id="overlay">
+    <div class="letter">
+      <h1 class="letterTitle">Incluso a la distancia...</h1>
+
+      <div class="letterBody">
+        <!-- PEGA AQUÍ TUS PALABRAS -->
+        <p><span class="dropcap">A</span>veces siento que el océano entre nosotros es enorme, pero luego recuerdo que mis palabras siempre saben cómo encontrarte.</p>
+        <p>Incluso en los días difíciles o cuando el cansancio nos gana, quiero que sepas que sigo eligiéndote. Te elijo con tus virtudes, tus miedos y tus sueños.</p>
+        <p>Porque a tu lado entendí que el amor es construir algo que valga la pena. Eres mi refugio, Tami.</p>
+        
+        <div class="sig">Con amor, tuyo.</div>
+      </div>
+
+      <button class="closeBtn" id="closeBtn">Cerrar carta</button>
+    </div>
+  </div>
+
+  <audio id="bgm" src="assets/audio/cancion.mp3" loop></audio>
+
+  <script>
+    // Generar Estrellitas de fondo
+    const stars = document.getElementById('stars');
+    for(let i=0; i<100; i++){
+      let s = document.createElement('div');
+      s.className = 'star';
+      s.style.left = Math.random()*100 + 'vw';
+      s.style.top = Math.random()*60 + 'vh';
+      s.style.animationDuration = (Math.random()*2+1) + 's';
+      s.style.animationDelay = Math.random()*2 + 's';
+      stars.appendChild(s);
+    }
+
+    const bottle = document.getElementById('bottle');
+    const cork = document.getElementById('cork');
+    const overlay = document.getElementById('overlay');
+    const closeBtn = document.getElementById('closeBtn');
+    const bgm = document.getElementById('bgm');
+    const hintText = document.getElementById('hintText');
+    let isOpened = false;
+
+    // Función principal para abrir la botella
+    bottle.addEventListener('click', () => {
+      if (isOpened) return; // Si ya se abrió, no hace nada
+      isOpened = true;
+
+      // 1. La tapa sale volando
+      cork.style.transform = 'translate(-50%, -60px) rotate(-15deg)';
+      cork.style.opacity = '0';
+      hintText.style.opacity = '0';
+
+      // 2. Chispas mágicas seguras
+      createSparks();
+
+      // 3. Reproducir música (El navegador ya lo permite porque el usuario hizo "click")
+      bgm.volume = 0.3;
+      bgm.play().catch(e => console.log("Audio pausado por el navegador"));
+
+      // 4. Mostrar la carta después de 800 milisegundos
+      setTimeout(() => {
+        overlay.classList.add('open');
+      }, 800);
+    });
+
+    // Cerrar la carta
+    closeBtn.addEventListener('click', () => {
+      overlay.classList.remove('open');
+    });
+
+    // Función simplificada de chispas
+    function createSparks() {
+      const rect = bottle.getBoundingClientRect();
+      const startX = rect.left + rect.width / 2;
+      const startY = rect.top; // Salen desde el cuello de la botella
+
+      for(let i=0; i<20; i++){
+        let spark = document.createElement('div');
+        spark.className = 'magic-spark';
+        document.body.appendChild(spark);
+
+        let destX = (Math.random() - 0.5) * 300;
+        let destY = (Math.random() - 1) * 300;
+
+        spark.animate([
+          { transform: `translate(${startX}px, ${startY}px) scale(0)`, opacity: 1 },
+          { transform: `translate(${startX + destX}px, ${startY + destY}px) scale(1.5)`, opacity: 0 }
+        ], {
+          duration: 1000 + Math.random() * 500,
+          easing: 'ease-out'
+        });
+
+        setTimeout(() => spark.remove(), 1500);
+      }
+    }
+  </script>
+</body>
+</html>
